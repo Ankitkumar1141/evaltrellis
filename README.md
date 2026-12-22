@@ -38,9 +38,27 @@ The demo uses scripted answers to illustrate common failures. Its scores do not 
 
 Scores combine rules and local semantic models. An optional model judge can apply a rubric. Medical, legal and financial responses require human review before they can pass. Read the [scoring methodology](EVALUATION_METHODOLOGY.md) before interpreting results.
 
+## Use Groq for generation and grading
+
+1. Create a [Groq API key](https://console.groq.com/keys). One key covers both models.
+2. In the same directory as `pyproject.toml`, open or create `.env`. Put the key immediately after `GROQ_API_KEY=` on a single line. Keep the real key out of `.env.example` and Git.
+3. Restart the server. With Docker Compose, run `docker compose up -d --build` to reload the environment.
+4. Open **Settings â†’ Model providers**. Check that Groq is configured, then try a short prompt in **Playground**. Choose **Evaluate** on the answer to test the judge.
+
+| Role | Default model | How it runs |
+| --- | --- | --- |
+| Generate an answer | `qwen/qwen3.8-27b` | Instruct mode in Playground and Model Comparison |
+| Grade an answer | `openai/gpt-oss-120b` | Low reasoning effort and JSON output in Evaluation Lab and Model Comparison |
+
+The `openai/` prefix is part of the model ID. Both calls use Groq. No OpenAI or Anthropic key is required.
+
+A cloud judge receives the question, response, reference, instructions and source text. Choose **Local models** for offline grading or set `EVALTRELLIS_GROQ_DEFAULT_JUDGE=false` to make local grading the web default. Without a Groq key, Groq is disabled. API requests use local grading unless you set [the evaluator field](API_DOCUMENTATION.md).
+
+Both models request temperature zero to reduce variation across runs. The Groq output limit defaults to 2,048 tokens per call, including reasoning. Change `EVALTRELLIS_GROQ_MAX_OUTPUT_TOKENS` to adjust it within the global provider limit. Long passages and large comparisons can exhaust [Groq rate limits](https://console.groq.com/docs/rate-limits). Start with one short case.
+
 ## Configure and integrate
 
-Copy [.env.example](.env.example) to `.env` for optional settings. Keep credentials out of version control. Provider-backed features can send content to the configured service. Review the [security guide](SECURITY.md) before using sensitive data.
+See [.env.example](.env.example) for optional settings to add to your existing `.env`. Keep credentials out of version control. Provider-backed features can send content to the configured service. Review the [security guide](SECURITY.md) before using sensitive data.
 
 - [JSON API](API_DOCUMENTATION.md) for evaluating answers from scripts
 - [Architecture](ARCHITECTURE.md) for the request flow, storage and scoring components
