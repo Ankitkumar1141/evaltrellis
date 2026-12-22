@@ -13,7 +13,7 @@ EvalTrellis is one Python process with an SQLite database. That is a deliberate 
 | `evaltrellis/web` | Pages, JSON API, sign-in, CSRF, security headers, templates |
 | `evaltrellis/services` | Business rules and permissions: projects, documents, runs, reviews, reports, audit |
 | `evaltrellis/engine` | Scoring. Knows nothing about the web or the database, so it can be tested and benchmarked alone |
-| `evaltrellis/providers` | OpenAI, Anthropic and OpenAI-compatible clients behind one interface |
+| `evaltrellis/providers` | Groq, OpenAI, Anthropic and OpenAI-compatible clients behind one interface |
 | `evaltrellis/ingest` | Upload checks and text extraction |
 | `evaltrellis/db` | Models, sessions and migrations |
 
