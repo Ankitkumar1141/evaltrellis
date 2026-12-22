@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     # Optional price list. Cost is shown only for models named in it.
     pricing_file: Path | None = None
 
+    groq_api_key: SecretStr | None = Field(None, validation_alias="GROQ_API_KEY")
+    groq_default_judge: bool = True
+    groq_max_output_tokens: int = Field(2048, ge=64, le=16384)
     openai_api_key: SecretStr | None = Field(None, validation_alias="OPENAI_API_KEY")
     openai_models: str = Field("", validation_alias="OPENAI_MODELS")
     anthropic_api_key: SecretStr | None = Field(None, validation_alias="ANTHROPIC_API_KEY")
@@ -77,7 +80,9 @@ class Settings(BaseSettings):
     compat_models: str = Field("", validation_alias="COMPAT_MODELS")
     compat_label: str = Field("OpenAI-compatible", validation_alias="COMPAT_LABEL")
 
-    @field_validator("openai_api_key", "anthropic_api_key", "compat_api_key", mode="before")
+    @field_validator(
+        "groq_api_key", "openai_api_key", "anthropic_api_key", "compat_api_key", mode="before"
+    )
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
