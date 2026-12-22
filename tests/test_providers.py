@@ -137,3 +137,38 @@ def test_cost_needs_a_price_and_token_counts(settings, tmp_path, compatible):
     settings(EVALTRELLIS_PRICING_FILE=str(tmp_path / "prices.json"))
     assert estimate_cost("compatible", "small", done) == pytest.approx(18 / 1_000_000)
     assert estimate_cost("compatible", "large", done) is None
+
+
+def test_groq_defaults_and_authentication(settings, provider_server, monkeypatch):
+    from evaltrellis.engine.risk import redact
+    from evaltrellis.providers import groq
+    from evaltrellis.providers.registry import default_evaluator
+
+    assert groq.BASE_URL == "https://api.groq.com/openai/v1"
+    monkeypatch.setattr(groq, "BASE_URL", provider_server.url + "/openai/v1")
+    settings(GROQ_API_KEY="   ")
+    assert default_evaluator() == "local"
+    with pytest.raises(ProviderError, match="GROQ_API_KEY"):
+        get_provider("groq")
+    key = "gsk_" + "x" * 52
+    settings(GROQ_API_KEY=key)
+    assert key not in redact("Key " + key)
+    assert available_targets() == [
+        ("groq", "Groq", "qwen/qwen3.8-27b"),
+        ("groq", "Groq", "openai/gpt-oss-120b"),
+    ]
+    assert parse_target(default_evaluator()) == ("groq", "openai/gpt-oss-120b")
+    provider_server.replies = [(200, openai_reply("Answer"))]
+    reply = get_provider("groq").complete(model=groq.GENERATOR, turns=TURNS)
+    assert reply.text == "Answer"
+    assert provider_server.paths == ["/openai/v1/chat/completions"]
+    assert provider_server.headers[0]["authorization"] == "Bearer " + key
+    sent = provider_server.requests[0]
+    assert sent["model"] == groq.GENERATOR
+    assert sent["max_completion_tokens"] == 2048
+    assert sent["reasoning_effort"] == "none"
+    assert sent["temperature"] == 0
+    assert "response_format" not in sent
+    settings(EVALTRELLIS_GROQ_DEFAULT_JUDGE="false")
+    assert default_evaluator() == "local"
+    assert len(available_targets()) == 2
