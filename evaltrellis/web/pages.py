@@ -17,7 +17,8 @@ from evaltrellis.db.models import ApiToken, Result, Role, Run, User
 from evaltrellis.engine import local_models as lm
 from evaltrellis.engine.evaluator import DEFAULT_THRESHOLD, METRICS
 from evaltrellis.errors import AppError, Invalid, NotFound
-from evaltrellis.providers.registry import available_targets, describe_providers
+from evaltrellis.providers.groq import GENERATOR
+from evaltrellis.providers.registry import available_targets, default_evaluator, describe_providers
 from evaltrellis.security import (
     authenticate,
     can,
@@ -489,7 +490,7 @@ def _lab(
         "evaluate.html",
         status_code=422 if error else 200,
         page="evaluate",
-        form=_LAB_DEFAULTS | form,
+        form=_LAB_DEFAULTS | {"evaluator": default_evaluator()} | form,
         error=error,
         projects=projects.visible(db, user),
         targets=available_targets(),
@@ -766,7 +767,7 @@ def _compare_page(
         data=data,
         project=chosen,
         projects=[p for p in projects.visible(db, user) if p.is_sample == (data == "sample")],
-        form=form,
+        form={"evaluator": default_evaluator(), "targets": [f"groq/{GENERATOR}"]} | form,
     )
 
 
