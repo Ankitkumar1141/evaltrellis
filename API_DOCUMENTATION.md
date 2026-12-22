@@ -1,6 +1,6 @@
 # API
 
-Maintained by [Ankit kumar](https://github.com/Ankitkumar1141) for EvalTrellis. Original text by Mohammad Adnan.
+Maintained by [Ankit Kumar](https://github.com/Ankitkumar1141) for EvalTrellis.
 
 Base path: `/api/v1`. All requests and responses are JSON. The machine-readable description is at `/api/v1/openapi.json`.
 
