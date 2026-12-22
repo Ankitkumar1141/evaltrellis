@@ -447,3 +447,34 @@ def test_project_access_can_be_given_and_taken_away(web, make_user, project, adm
         assert ('<span class="name">Project</span>' in found) is visible, action
     web.sign_in(admin)
     assert web.post(url, {"user_id": "nobody"}).status_code == 404
+
+
+def test_groq_web_defaults_and_judge(web, project, settings, provider_server, monkeypatch):
+    from evaltrellis.providers import groq
+
+    monkeypatch.setattr(groq, "BASE_URL", provider_server.url + "/openai/v1")
+    settings(GROQ_API_KEY="test-groq-key")
+    page = web.get("/settings").text
+    assert "Groq" in page and "GROQ_API_KEY" in page and "test-groq-key" not in page
+    generator = "groq/qwen/qwen3.8-27b"
+    judge = "groq/openai/gpt-oss-120b"
+    options = web.get("/playground").text
+    assert options.index(generator) < options.index(judge)
+    assert f'value="{judge}" selected' in web.get("/evaluate").text
+    lab(web, project, action="save_case")
+    compare = web.get("/compare").text
+    assert f'value="{generator}" checked' in compare
+    assert f'value="{judge}" selected' in compare
+    assert not provider_server.requests
+    scores = [
+        {"criterion": "answer_relevance", "score": 4, "reason": "On topic.", "quote": "Hello."}
+    ]
+    provider_server.replies = [(200, openai_reply(json.dumps({"scores": scores})))]
+    lab(web, project, evaluator=judge, metrics=["answer_relevance"])
+    (sent,) = provider_server.requests
+    assert sent["model"] == groq.JUDGE and sent["reasoning_effort"] == "low"
+    assert sent["response_format"] == {"type": "json_object"}
+    assert sent["temperature"] == 0
+    with session_scope() as db:
+        metric = db.scalar(select(Result)).metrics[0]
+        assert metric.score == 0.75 and metric.method == f"LLM judge ({judge})"
