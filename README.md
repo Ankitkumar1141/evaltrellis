@@ -80,6 +80,8 @@ Model and browser tests require the local model files. Run `python -m evaltrelli
 
 ## Continuous integration
 
+To verify automatic CI, open [push runs](https://github.com/Ankitkumar1141/evaltrellis/actions?query=event%3Apush) and match the branch and commit to your push. If the Actions page shows a disabled-workflows banner, a repository administrator can enable Actions there. A successful manual run only verifies the workflow itself.
+
 Pushes and pull requests run the checks workflow. To run it manually, open [Actions → checks](https://github.com/Ankitkumar1141/evaltrellis/actions/workflows/ci.yml), choose **Run workflow**, and select `main` or `eval`. You can also run `gh workflow run ci.yml --ref eval` from this repository.
 
 The test job installs the pinned evaluation models and Chromium, checks formatting and types, scans dependencies, and uploads test and coverage XML reports. Unexpected skips fail the job. The suite tracks three expected failures for [a documented offline safety limitation](FAILED_EXAMPLE_INVESTIGATION.md). See the [security notes](SECURITY.md) for the dependency audit policy. The image job builds the Docker image and waits for the application health check. CI does not need live provider keys.
