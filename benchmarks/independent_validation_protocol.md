@@ -2,7 +2,7 @@
 
 > Historical upstream record. Paths and commands use EvalTrellis names. Results and hashes refer to the original release.
 
-Original author: Mohammad Adnan. Written on 12 December 2026, before any example existed.
+Written on 12 December 2026, before any example existed.
 
 ## What is tested
 
