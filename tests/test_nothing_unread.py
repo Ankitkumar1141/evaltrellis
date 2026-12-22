@@ -1,6 +1,6 @@
 """Nothing in an answer may pass without being read.
 
-Each case comes from SCORING_READINESS_REPORT.md (12 December 2026), where it wrongly passed.
+Each case incorrectly passed during the scoring review on 12 December 2026.
 """
 
 from dataclasses import replace
