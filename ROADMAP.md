@@ -1,11 +1,11 @@
 # Roadmap
 
-Maintained by [Ankit kumar](https://github.com/Ankitkumar1141) for EvalTrellis. Original text by Mohammad Adnan.
+Maintained by [Ankit Kumar](https://github.com/Ankitkumar1141) for EvalTrellis.
 
 Ideas in order of value. None of these exist yet.
 
 **Next: prove what is unverified**
-1. Test one live call to OpenAI, Anthropic and a local OpenAI-compatible server.
+1. Test live calls to both configured Groq models.
 2. Test the app as a long-running service on a Linux server behind HTTPS.
 3. Measure the LLM judge against human labels.
 
