@@ -1,6 +1,6 @@
 # Client demo guide
 
-Maintained by [Ankit kumar](https://github.com/Ankitkumar1141) for EvalTrellis. Original text by Mohammad Adnan.
+Maintained by [Ankit Kumar](https://github.com/Ankitkumar1141) for EvalTrellis.
 
 This page covers preparation and what each case shows.
 
