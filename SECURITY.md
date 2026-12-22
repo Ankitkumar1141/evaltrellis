@@ -1,6 +1,6 @@
 # Security
 
-Maintained by [Ankit kumar](https://github.com/Ankitkumar1141) for EvalTrellis. Original text by Mohammad Adnan.
+Maintained by [Ankit Kumar](https://github.com/Ankitkumar1141) for EvalTrellis.
 
 These controls exist in the code and have automated tests unless marked otherwise. The project has not had an independent penetration test.
 
