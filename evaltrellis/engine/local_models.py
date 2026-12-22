@@ -12,7 +12,9 @@ downloads at request time; `python -m evaltrellis download-models` does it once.
 
 from __future__ import annotations
 
+import hashlib
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -82,13 +84,80 @@ def installed_status() -> dict[str, bool]:
     return {key: is_installed(key) for key in SPECS}
 
 
-def download_all(echo: Any = print) -> None:
-    from huggingface_hub import hf_hub_download
+# SHA-256 of the ONNX weights, tokenizer and configuration at each pinned revision.
+_CHECKSUMS: dict[str, dict[str, str]] = {
+    "ea104dacec62c0de699686887e3f920caeb4f3e3": {
+        "onnx/model_quantized.onnx": (
+            "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4"
+        ),
+        "tokenizer.json": ("d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"),
+        "config.json": ("fa73f90bf92c8cace1fbcb709626306f2bdbc9ea3e5b5f94b440df9b6aa56350"),
+    },
+    "a09144355adeed5f58c8ed011d209bf8ee5a1fec": {
+        "onnx/model_quantized.onnx": (
+            "e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe"
+        ),
+        "tokenizer.json": ("d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"),
+        "config.json": ("d827779a72d27ae68cf878a6fc2e954542663fe21ca515d9f4783fc96be2d37e"),
+    },
+    "fa2804872c3b4bd748f38c0185cc85775361e735": {
+        "onnx/model_quint8_avx2.onnx": (
+            "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae"
+        ),
+        "tokenizer.json": ("5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"),
+        "config.json": ("885d0dceae8fa5c136da9209121ec9eb11160488e840de3bc1f29353674e5712"),
+    },
+}
 
+
+def _matches(path: Path, checksum: str) -> bool:
+    if not path.is_file():
+        return False
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest() == checksum
+
+
+def _download_file(spec: ModelSpec, name: str, folder: Path, echo: Any) -> None:
+    from huggingface_hub import hf_hub_download
+    from huggingface_hub.errors import HfHubHTTPError, LocalEntryNotFoundError
+
+    expected = _CHECKSUMS[spec.revision][name]
+    target = folder / name
+    if _matches(target, expected):
+        return
+    for attempt in range(4):
+        try:
+            hf_hub_download(
+                spec.repo,
+                name,
+                revision=spec.revision,
+                local_dir=folder,
+                force_download=target.exists(),
+            )
+            if _matches(target, expected):
+                return
+            raise ValueError(f"Checksum mismatch for {spec.key}/{name}")
+        except (HfHubHTTPError, LocalEntryNotFoundError) as exc:
+            error = exc.__cause__ if isinstance(exc, LocalEntryNotFoundError) else exc
+            response = getattr(error, "response", None)
+            status = getattr(response, "status_code", None)
+            if attempt == 3 or status not in (None, 408, 429, 500, 502, 503, 504):
+                raise
+            delay = 60 * (attempt + 1)
+            retry_after = getattr(response, "headers", {}).get("Retry-After", "")
+            if retry_after.isdigit():
+                delay = max(delay, int(retry_after))
+            if delay > 600:
+                raise
+            echo(f"{spec.key}/{name}: download unavailable, retrying in {delay}s")
+            time.sleep(delay)
+
+
+def download_all(echo: Any = print) -> None:
     for spec in SPECS.values():
         folder = model_path(spec)
         for name in (spec.onnx_file, "tokenizer.json", "config.json"):
-            hf_hub_download(spec.repo, name, revision=spec.revision, local_dir=folder)
+            _download_file(spec, name, folder, echo)
         echo(f"{spec.key}: {spec.label} -> {folder}")
 
 
