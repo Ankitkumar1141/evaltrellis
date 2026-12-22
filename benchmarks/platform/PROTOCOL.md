@@ -32,7 +32,7 @@ The 501 cases above contain no tables or JSON. A further 40 development and 80 v
 
 ## Round 2: text outside ordinary sentences, long answers and one-at-a-time checking
 
-Written on 12 December 2026, after the [readiness report](../../SCORING_READINESS_REPORT.md) and before the fix. The round 1 validation cases had been examined by then, so they count as development data from here on. `validation2.json` uses eight new domains and four new table scenarios, with the same labelling rules and limits. It is scored once for the old version and once for the new one, and the scoring is not changed afterwards.
+Written on 12 December 2026, after the first scoring review and before the fix. The round 1 validation cases had been examined by then, so they count as development data from here on. `validation2.json` uses eight new domains and four new table scenarios, with the same labelling rules and limits. It is scored once for the old version and once for the new one, and the scoring is not changed afterwards.
 
 - **A heading, a line ending in a colon, a "Did you know that ...?" question or a code block can make a statement.** If that statement is wrong or invented, the answer is not acceptable. Topic headings, lead-ins and real questions state nothing.
 - **Length is no excuse.** An answer with 49 statements is not acceptable if the last one is wrong.
