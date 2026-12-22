@@ -84,10 +84,10 @@ To verify automatic CI, open [push runs](https://github.com/Ankitkumar1141/evalt
 
 Pushes and pull requests run the checks workflow. To run it manually, open [Actions → checks](https://github.com/Ankitkumar1141/evaltrellis/actions/workflows/ci.yml), choose **Run workflow**, and select `main` or `eval`. You can also run `gh workflow run ci.yml --ref eval` from this repository.
 
-The test job installs the pinned evaluation models and Chromium, checks formatting and types, scans dependencies, and uploads test and coverage XML reports. Unexpected skips fail the job. The suite tracks three expected failures for [a documented offline safety limitation](FAILED_EXAMPLE_INVESTIGATION.md). See the [security notes](SECURITY.md) for the dependency audit policy. The image job builds the Docker image and waits for the application health check. CI does not need live provider keys.
+The test job installs the pinned evaluation models and Chromium, checks formatting and types, scans dependencies, and uploads test and coverage XML reports. Unexpected skips fail the job. Three tests are marked as expected failures because offline checks can miss harmful medical advice, including advice to ignore chest pain. Keep human review enabled for high-stakes answers. See the [security notes](SECURITY.md) for the dependency audit policy. The image job builds the Docker image and waits for the application health check. CI does not need live provider keys.
 
 ## Maintainer and license
 
-[Ankit kumar](https://github.com/Ankitkumar1141) maintains EvalTrellis. This repository imports and adapts [Sentinel AI at 20de4c3](https://github.com/MohammadAdnan652/sentinel-ai/tree/20de4c36e48ce5bfcef5163f2e6dff08475b34a0), originally credited to Mohammad Adnan, under the [MIT license](LICENSE). The per-file import commits record the migration. The [evidence index](EVIDENCE_INDEX.md) identifies historical reports, screenshots and test output from the upstream release.
+[Ankit Kumar](https://github.com/Ankitkumar1141) maintains EvalTrellis. EvalTrellis adapts Sentinel AI commit `20de4c36e48ce5bfcef5163f2e6dff08475b34a0`. See [LICENSE](LICENSE) for the original copyright notice and MIT terms. The per-file import commits record the migration.
 
 The downloaded models have separate licenses. The original BGE model uses MIT and the two cross-encoders use Apache 2.0.
