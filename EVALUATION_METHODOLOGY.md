@@ -1,6 +1,6 @@
 # Evaluation methodology
 
-Maintained by [Ankit kumar](https://github.com/Ankitkumar1141) for EvalTrellis. Original text by Mohammad Adnan.
+Maintained by [Ankit Kumar](https://github.com/Ankitkumar1141) for EvalTrellis.
 
 EvalTrellis answers one question: does this response agree with the sources, reference answer and rules you gave it? It **cannot** tell whether a source is correct, and no score here proves that a statement is true.
 
