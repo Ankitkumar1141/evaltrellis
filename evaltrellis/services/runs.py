@@ -489,7 +489,7 @@ def _execute_result(result_id: str, config: dict[str, Any]) -> None:
     judge: dict[str, Any] = {}
     if config["evaluator"] != LOCAL:
         provider, _, model = config["evaluator"].partition("/")
-        judge = {"judge_provider": get_provider(provider), "judge_model": model}
+        judge = {"judge_provider": get_provider(provider, for_judge=True), "judge_model": model}
     outcome = evaluate(item, config["metrics"], threshold=config["threshold"], **judge)
     with session_scope() as db:
         row = db.get_one(Result, result_id)
