@@ -7,6 +7,8 @@ build/
 dist/
 
 # Tool caches and reports
+*.log
+/benchmarks/independent_validation_results.json
 .cache/
 .coverage
 .mypy_cache/
