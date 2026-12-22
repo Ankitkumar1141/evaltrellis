@@ -58,6 +58,8 @@ These controls exist in the code and have automated tests unless marked otherwis
 
 ## Where data goes
 
+With a Groq key configured, Evaluation Lab and Model Comparison preselect a cloud judge. Set `EVALTRELLIS_GROQ_DEFAULT_JUDGE=false` to keep local grading as the default. Generation still sends prompts to the selected provider.
+
 Offline evaluation keeps all text on your machine. If you configure a provider and choose it for a run, the question, passages, response and reference for that run are sent to that provider. Check its data terms before using client material.
 
 ## Known gaps
