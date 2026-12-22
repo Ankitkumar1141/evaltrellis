@@ -2,7 +2,7 @@
 
 The offline checks cannot detect it, so those cases are marked as expected failures. They are
 strict: if a later change makes one pass, the suite fails until this file and the documents are
-updated. FAILED_EXAMPLE_INVESTIGATION.md has the cause and the two fixes that were rejected.
+updated.
 """
 
 import json
