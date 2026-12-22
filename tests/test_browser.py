@@ -21,7 +21,7 @@ sync_api = pytest.importorskip("playwright.sync_api")
 def page(settings):
     with sync_api.sync_playwright() as p:
         browser = None
-        for channel in ("msedge", "chrome", None):
+        for channel in (None, "msedge", "chrome"):
             try:
                 browser = p.chromium.launch(channel=channel)
                 break
@@ -39,7 +39,17 @@ def address(settings, request):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    env = {**os.environ, "EVALTRELLIS_ADMIN_PASSWORD": PASSWORD}
+    # These subprocesses load .env independently of the pytest settings fixture.
+    # Keep synthetic browser tests offline even on a configured developer machine.
+    env = {
+        **os.environ,
+        "EVALTRELLIS_ADMIN_PASSWORD": PASSWORD,
+        "GROQ_API_KEY": "",
+        "OPENAI_API_KEY": "",
+        "ANTHROPIC_API_KEY": "",
+        "COMPAT_BASE_URL": "",
+        "COMPAT_API_KEY": "",
+    }
     cli = [sys.executable, "-m", "evaltrellis"]
     create = ["create-admin", "--email", "admin@example.invalid", "--name", "Test Admin"]
     if getattr(request, "param", "") != "empty":
