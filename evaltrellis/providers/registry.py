@@ -7,6 +7,14 @@ from typing import Any
 
 from evaltrellis.config import Settings, get_settings, load_pricing, split_csv
 from evaltrellis.providers.base import Completion, Provider, ProviderError
+from evaltrellis.providers.groq import GENERATOR, JUDGE, GroqProvider
+
+
+def default_evaluator() -> str:
+    settings = get_settings()
+    if settings.groq_api_key and settings.groq_default_judge:
+        return f"groq/{JUDGE}"
+    return "local"
 
 
 @dataclass(frozen=True)
@@ -26,6 +34,12 @@ def describe_providers(settings: Settings | None = None) -> list[ProviderInfo]:
         return ProviderInfo(name, label, not missing, split_csv(models), missing)
 
     return [
+        info(
+            "groq",
+            "Groq",
+            f"{GENERATOR},{JUDGE}",
+            {"GROQ_API_KEY": s.groq_api_key is not None},
+        ),
         info(
             "openai",
             "OpenAI",
@@ -71,7 +85,7 @@ def parse_target(value: str) -> tuple[str, str]:
     return provider, model
 
 
-def get_provider(name: str) -> Provider:
+def get_provider(name: str, *, for_judge: bool = False) -> Provider:
     s = get_settings()
     info = next((p for p in describe_providers(s) if p.name == name), None)
     if info is None:
@@ -83,6 +97,9 @@ def get_provider(name: str) -> Provider:
         "max_retries": s.provider_max_retries,
         "max_tokens": s.provider_max_output_tokens,
     }
+    if name == "groq" and s.groq_api_key:
+        limits["max_tokens"] = min(s.provider_max_output_tokens, s.groq_max_output_tokens)
+        return GroqProvider(s.groq_api_key.get_secret_value(), for_judge=for_judge, **limits)
     if name == "anthropic" and s.anthropic_api_key:
         from evaltrellis.providers.anthropic_provider import AnthropicProvider
 
