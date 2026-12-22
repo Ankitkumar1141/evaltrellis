@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-PREFIXES = ("EVALTRELLIS_", "OPENAI_", "ANTHROPIC_", "COMPAT_")
+PREFIXES = ("EVALTRELLIS_", "GROQ_", "OPENAI_", "ANTHROPIC_", "COMPAT_")
 MODEL_DIR = os.environ.get("EVALTRELLIS_MODEL_DIR")
 PASSWORD = "correct horse battery"
 SITE = "https://evaltrellis.example.invalid"
