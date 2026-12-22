@@ -37,6 +37,7 @@ jobs:
         with:
           path: models
           key: models-${{ runner.os }}-${{ hashFiles('evaltrellis/engine/local_models.py') }}
+          restore-keys: models-${{ runner.os }}-
       - name: Install and verify offline models
         run: |
           python -m evaltrellis download-models
