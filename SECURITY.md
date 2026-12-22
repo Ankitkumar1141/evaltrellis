@@ -62,6 +62,12 @@ With a Groq key configured, Evaluation Lab and Model Comparison preselect a clou
 
 Offline evaluation keeps all text on your machine. If you configure a provider and choose it for a run, the question, passages, response and reference for that run are sent to that provider. Check its data terms before using client material.
 
+## Dependency audit
+
+CI reports [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) as a warning only for Pillow 13.0.0 while the advisory lists no fix and neither EvalTrellis nor its installed ReportLab dependency references ImageMath in Python source. The issue affects specific integer arithmetic in ImageMath. This source check does not prove that every dependency is unaffected.
+
+The audit fails for other vulnerabilities, incomplete results, a published fix, a changed Pillow version still affected by this advisory, or a newly detected ImageMath reference. Update the pin and remove this exception when a patched release is available.
+
 ## Known gaps
 
 - No multi-factor authentication or single sign-on.
