@@ -1,6 +1,6 @@
 # Deployment
 
-Maintained by [Ankit kumar](https://github.com/Ankitkumar1141) for EvalTrellis. Original text by Mohammad Adnan.
+Maintained by [Ankit Kumar](https://github.com/Ankitkumar1141) for EvalTrellis.
 
 ## Status
 
