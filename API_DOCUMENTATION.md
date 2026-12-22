@@ -70,6 +70,8 @@ for result in run["results"]:
 | `threshold` | Pass mark from 0 to 1. Default 0.7 |
 | `evaluator` | `local` (default), or `provider/model` to use a configured LLM judge |
 
+For GPT-OSS 120B grading through Groq, set `"evaluator": "groq/openai/gpt-oss-120b"` on the run. The server must have `GROQ_API_KEY` configured. Keep the provider key on the server. The API expects an existing response for each item and defaults to local scoring even when the web app defaults to Groq.
+
 ### Item fields
 
 | Field | Notes |
