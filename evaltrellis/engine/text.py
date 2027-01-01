@@ -56,7 +56,12 @@ def sentences(text: str) -> list[str]:
         line = line.strip()
         if not line:
             continue
-        pieces = _SENTENCE_END.split(line)
+        pieces = []
+        start = 0
+        for boundary in _SENTENCE_END.finditer(line):
+            pieces.append(line[start : boundary.end()].rstrip())
+            start = boundary.end()
+        pieces.append(line[start:])
         merged: list[str] = []
         for piece in pieces:
             if merged and re.search(rf"\b{_ABBREVIATIONS}\.$", merged[-1]):
