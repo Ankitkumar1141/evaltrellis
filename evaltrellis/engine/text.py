@@ -59,7 +59,7 @@ def sentences(text: str) -> list[str]:
         pieces = []
         start = 0
         for boundary in _SENTENCE_END.finditer(line):
-            pieces.append(line[start:boundary.end()].rstrip())
+            pieces.append(line[start : boundary.end()].rstrip())
             start = boundary.end()
         pieces.append(line[start:])
         merged: list[str] = []
