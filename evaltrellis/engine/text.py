@@ -185,6 +185,8 @@ class Piece:
 
 def chunk(text: str, *, target_words: int = 160, page: int | None = None) -> list[Piece]:
     """Group whole sentences into passages of about `target_words`, overlapping by one sentence."""
+    if target_words <= 0:
+        raise ValueError("target_words must be positive")
     units: list[str] = []
     for sentence in sentences(text):
         tokens = sentence.split()
