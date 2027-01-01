@@ -171,8 +171,12 @@ def is_abstention(text: str) -> bool:
 def is_json(text: str) -> bool:
     """True for a JSON object or list, with or without a code fence around it."""
     body = re.sub(r"\A\s*```\w*\s*|\s*```\s*\Z", "", text)
+
+    def reject_constant(token: str) -> None:
+        raise ValueError(f"Invalid JSON constant: {token}")
+
     try:
-        return isinstance(json.loads(body), dict | list)
+        return isinstance(json.loads(body, parse_constant=reject_constant), dict | list)
     except (ValueError, RecursionError):
         return False
 
